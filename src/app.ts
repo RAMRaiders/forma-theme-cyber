@@ -25,6 +25,7 @@ import {
   margins,
   prefUpdate
 } from './data/prefs.js';
+import { badge } from './logic/badge.js';
 import { type Move, moveGrid, moveHome, moveList, raceStep } from './logic/nav.js';
 import { LazyList } from './logic/pager.js';
 import { el } from './ui/dom.js';
@@ -125,10 +126,7 @@ export class App {
         ? this.forma.library.mediaUrl(game.id, kind, width)
         : null,
     fresh: (id) => this.forma.library.game(id),
-    achievements: async (game) => {
-      const { data } = await this.forma.ra.game(game.id);
-      return { earned: data.earned, total: data.achievementCount };
-    },
+    achievements: (game) => badge(this.forma.ra, game.id),
     accent: accentOf,
     play: (game) => this.forma.video.play(game.id),
     stopVideo: () => void this.forma.video.stop().catch(() => {}),
@@ -141,10 +139,7 @@ export class App {
         ? this.forma.library.mediaUrl(game.id, kind, width)
         : null,
     fresh: (id) => this.forma.library.game(id),
-    achievements: async (game) => {
-      const { data } = await this.forma.ra.game(game.id);
-      return { earned: data.earned, total: data.achievementCount };
-    },
+    achievements: (game) => badge(this.forma.ra, game.id),
     // What the game has saved: a tile beside its manual when it has some.
     saves: (game) => this.forma.library.saves(game.id),
     play: (game, area) => this.forma.video.play(game.id, { area }),
