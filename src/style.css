@@ -82,6 +82,38 @@ forma-shell::part(status) {
   font-size: 0.62rem;
 }
 
+/* Forma's clock, bottom left, level with the hints: neon digits on a small pill, the colon
+   in the accent. Still, glow and all: anything that moved would redraw the page every frame on
+   a Pi. */
+forma-shell::part(clock) {
+  bottom: calc(var(--safe) * 0.35 - 0.05rem);
+  left: var(--safe);
+  padding: 0.3rem 0.55rem 0.26rem;
+  border: 1px solid rgb(34 228 255 / 55%);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgb(8 13 24 / 88%), rgb(30 12 48 / 82%));
+  box-shadow:
+    0 0 0.5rem rgb(34 228 255 / 35%),
+    inset 0 0 0.6rem rgb(178 60 255 / 28%);
+  filter: none;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow:
+    0 0 0.3em rgb(34 228 255 / 85%),
+    0 0 0.8em rgb(34 228 255 / 45%);
+}
+
+forma-shell::part(clock-colon) {
+  margin: 0 0.05em;
+  color: var(--accent);
+  text-shadow:
+    0 0 0.3em rgb(255 46 136 / 90%),
+    0 0 0.8em rgb(255 46 136 / 50%);
+}
+
 /* Fog behind the top and bottom bars, dark at the screen's edge and gone a little past them:
    their words read over anything, and what is behind still shows. Still layers (nothing
    moves under them that they redraw with), as the shelf's own fades. */
