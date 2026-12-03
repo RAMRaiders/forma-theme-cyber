@@ -102,6 +102,20 @@
       "largest": true,
       "holes": true,
       "limit": 225
+    },
+    {
+      "file": "Sega-Genesis-3But-Cont.jpg",
+      "name": "Three-button pad"
+    },
+    {
+      "file": "Sega Mouse and Sega Mega Mouse.jpg",
+      "name": "Sega Mouse and Mega Mouse",
+      "mask": true
+    },
+    {
+      "file": "Sega Menacer cropped.jpg",
+      "name": "Menacer light gun",
+      "mask": true
     }
   ],
   "mastersystem": [
@@ -116,6 +130,10 @@
     {
       "file": "Sega-Masters-Sys-3D-Glasses.jpg",
       "name": "3-D Glasses"
+    },
+    {
+      "file": "Sega Master System lightphaser.jpg",
+      "name": "Light Phaser"
     }
   ],
   "saturn": [
@@ -164,6 +182,18 @@
     {
       "file": "Sega-Dreamcast-Keyboard.jpg",
       "name": "Keyboard"
+    },
+    {
+      "file": "Dreamcast-Jump-Pack.jpg",
+      "name": "Jump Pack"
+    },
+    {
+      "file": "Sega-Dreamcast-Arcade-Stick.jpg",
+      "name": "Arcade Stick"
+    },
+    {
+      "file": "Sega-Dreamcast-Mouse-BR.jpg",
+      "name": "Mouse"
     }
   ],
   "psx": [
@@ -178,6 +208,18 @@
     {
       "file": "PSX-Memory-Card.jpg",
       "name": "Memory Card"
+    },
+    {
+      "file": "Namco-GunCon-PS1.jpg",
+      "name": "GunCon light gun"
+    },
+    {
+      "file": "PlayStation-Multitap-Adaptor.jpg",
+      "name": "Multitap"
+    },
+    {
+      "file": "Sony-PlayStation-Link-Cables.jpg",
+      "name": "Link Cable"
     }
   ],
   "ps2": [
@@ -216,6 +258,10 @@
     {
       "file": "Game-Boy-Advance-Player.jpg",
       "name": "Game Boy Player"
+    },
+    {
+      "file": "GameCube-GBA-Link-Cable.jpg",
+      "name": "GameCube link cable"
     }
   ],
   "virtualboy": [
@@ -320,6 +366,14 @@
     {
       "file": "NEC-TurboGrafx-16-CD-Add-on-FL.jpg",
       "name": "CD-ROM² unit"
+    },
+    {
+      "file": "NEC-TurboExpress-Upright-FL.jpg",
+      "name": "TurboExpress handheld"
+    },
+    {
+      "file": "NEC-TurboGrafx16-TurboStick-FL.jpg",
+      "name": "TurboStick"
     }
   ],
   "pcenginecd": [
@@ -350,6 +404,18 @@
     {
       "file": "ColecoVision-Expansion2.jpg",
       "name": "Expansion Module #2"
+    },
+    {
+      "file": "Super Action Controller Coleco DSCF0353.JPG",
+      "name": "Super Action Controllers",
+      "mask": true,
+      "largest": true
+    },
+    {
+      "file": "Coleco Adam (adjusted version).jpg",
+      "name": "Adam (Expansion Module #3)",
+      "mask": true,
+      "largest": true
     }
   ],
   "vectrex": [
@@ -366,6 +432,29 @@
     {
       "file": "Commodore-64-1541-Floppy-Drive-03.jpg",
       "name": "1541 disk drive"
+    },
+    {
+      "file": "Commodore 1702 Video Monitor.jpg",
+      "name": "1702 monitor",
+      "mask": true
+    },
+    {
+      "file": "Competition pro first version 45deg.png",
+      "name": "Competition Pro joystick",
+      "mask": true,
+      "largest": true
+    },
+    {
+      "file": "Spectravideo Quickshot II Turbo-IMG 1277-white.jpg",
+      "name": "Quickshot II Turbo",
+      "mask": true,
+      "largest": true
+    },
+    {
+      "file": "Commodore blockomaus.jpg",
+      "name": "1351 mouse",
+      "mask": true,
+      "largest": true
     }
   ],
   "zxspectrum": [
@@ -392,6 +481,10 @@
     {
       "file": "Atari XG-1 light gun.jpg",
       "name": "XG-1 light gun"
+    },
+    {
+      "file": "Atari CX24 Pro-Line.jpg",
+      "name": "CX24 Pro-Line joystick"
     }
   ],
   "atari800": [
@@ -488,6 +581,22 @@
     {
       "file": "Sega SC-3000 wb.jpg",
       "name": "SC-3000 computer"
+    }
+  ],
+  "sega32x": [
+    {
+      "file": "Sega-Genesis-32X-01.jpg",
+      "name": "The 32X add-on"
+    },
+    {
+      "file": "Sega-Genesis-32X-03.jpg",
+      "name": "Its cartridge connector"
+    },
+    {
+      "file": "Mega Drive (PAL) + 32X (PAL).jpg",
+      "name": "On a Mega Drive",
+      "mask": true,
+      "largest": true
     }
   ]
 }
