@@ -60,6 +60,9 @@ var _first := 0
 
 var _backdrop: Control
 var _trail: HBoxContainer
+var _fog: Control
+## Forma's hint bar in Cyber's fonts and colours; null on a Forma without one.
+var _hints: Control
 var _home: Control
 var _row: Control
 var _cards: Array[Control] = []
@@ -89,6 +92,17 @@ func _ready() -> void:
 		screen.visible = false
 		screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(screen)
+	# Fog behind the top and bottom bars: their words read over anything, what is behind shows.
+	var fog := Color(0.012, 0.02, 0.043)
+	_fog = Control.new()
+	_fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fog.add_child(_gradient_rect(Rect2(0, 0, 1920, 120), [Color(fog, 0.85), Color(fog, 0.0)], false))
+	_fog.add_child(_gradient_rect(Rect2(0, 960, 1920, 120), [Color(fog, 0.0), Color(fog, 0.85)], false))
+	add_child(_fog)
+	if ResourceLoader.exists("res://shell/hints.gd"):
+		_hints = load("res://shell/hints.gd").new()
+		_hints.margin = Vector2(60, 22)
+		add_child(_hints)
 	_trail = HBoxContainer.new()
 	_trail.position = Vector2(60, 18)
 	_trail.add_theme_constant_override("separation", -4)
@@ -131,6 +145,9 @@ func show_screen(which: String) -> void:
 	_system.visible = which == "groups" and _group_by == "system"
 	_games.visible = which == "games"
 	_trail.visible = which != ""
+	_fog.visible = which != ""
+	if _hints:
+		_hints.visible = which != ""
 	_backdrop.visible = which != ""
 
 
@@ -188,11 +205,37 @@ func select_game(index: int, _animate: bool) -> void:
 
 
 func page_size() -> int:
-	return Games.ROWS
+	return 10
 
 
 func video_area() -> Rect2:
-	return Games.SHOT if _screen == "games" else Rect2()
+	return Games.VIDEO if _screen == "games" else Rect2()
+
+
+## The video comes with the stage's third act.
+func video_wait() -> float:
+	return Games.ACT_THREE
+
+
+func pressed() -> void:
+	_games.pressed()
+
+
+func rest(on: bool) -> void:
+	_games.rest(on)
+
+
+func show_hints(hints: Array) -> bool:
+	if _hints == null:
+		return false
+	_hints.font = _sans
+	_hints.font_size = 20
+	_hints.words = MUTED
+	_hints.key_words = FG
+	_hints.key_fill = Color("#0d1626")
+	_hints.lit = NEON
+	_hints.show_hints(hints)
+	return true
 
 
 func video_shown(on: bool) -> void:
@@ -235,7 +278,7 @@ func _holed_backdrop() -> Control:
 	holder.add_child(whole)
 	var holed := Control.new()
 	holed.visible = false
-	var hole := Games.SHOT
+	var hole := Games.VIDEO
 	for rect: Rect2 in [Rect2(0, 0, 1920, hole.position.y), Rect2(0, hole.end.y, 1920, 1080 - hole.end.y),
 			Rect2(0, hole.position.y, hole.position.x, hole.size.y), Rect2(hole.end.x, hole.position.y, 1920 - hole.end.x, hole.size.y)]:
 		var part := ColorRect.new()
@@ -561,7 +604,10 @@ func _hue(system: String) -> Color:
 
 
 func _info(system: String) -> Dictionary:
-	var info = JSON.parse_string(FileAccess.get_file_as_string(DIR + "systems/%s/info.json" % system))
+	var file := DIR + "systems/%s/info.json" % system
+	if not FileAccess.file_exists(file):
+		return {}
+	var info = JSON.parse_string(FileAccess.get_file_as_string(file))
 	return info if info is Dictionary else {}
 
 
