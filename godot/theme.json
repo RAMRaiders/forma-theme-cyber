@@ -1,0 +1,7 @@
+{
+  "name": "Cyber",
+  "version": "0.1.0",
+  "author": "RAMRaiders",
+  "description": "Neon on circuit boards: each kind of system its own card, each system a page of what it is",
+  "main": "res://themes/cyber/cyber.gd"
+}

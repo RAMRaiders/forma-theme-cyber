@@ -6,3 +6,7 @@ coverage/
 .env
 .env.*
 .DS_Store
+
+# The Godot theme: packs, and Godot's cache for the packing project.
+dist-godot/
+scripts/godot-pack/.godot/

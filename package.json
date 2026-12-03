@@ -16,7 +16,9 @@
     "test:coverage": "vitest run --coverage",
     "knip": "knip",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build && npm run knip",
-    "prepare": "husky"
+    "prepare": "husky",
+    "godot:art": "node scripts/godot-art.mjs",
+    "godot:pack": "godot --headless --path scripts/godot-pack -s ../godot-pack.gd --"
   },
   "dependencies": {
     "@ramraiders/forma-sdk": "file:vendor/ramraiders-forma-sdk-1.35.0.tgz"
