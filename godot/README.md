@@ -6,7 +6,9 @@ The same look as the web theme, as a Forma theme add-on (a Godot pack) for the G
   board, its systems' logos along the bottom.
 - **A system**: its logo, its life (launches, last made), its hardware, its photo, what it was,
   its best sellers and a fact.
-- **Its games**: the list beside the selected game's art (or its video, once it rests there).
+- **Its games**: a rail of names beside the selected game's stage: its fan art, logo, screenshot
+  (its video, once it rests there), its box in 3D with its spine and cartridge, who made it and
+  what it is (games.gd).
 
 Everything is drawn once and kept; nothing moves unless the pad moves it, so it costs nothing
 while idle (measured on a Pi 5: 0% GPU on the cards and on a system page).

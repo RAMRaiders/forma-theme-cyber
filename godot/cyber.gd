@@ -1,6 +1,6 @@
 # Cyber for Forma's Godot UI: neon on dark circuit boards. The kinds of system as cards, each its
 # own neon picture on its own board; a system as a page of what it is (its logo, its life, its
-# hardware, a photo, a fact); a system's games as a list beside the selected one's art.
+# hardware, a photo, a fact); a system's games as a rail beside the selected game's stage (games.gd).
 #
 # Everything is drawn once and kept: the cards' pictures on a worker the first time they show,
 # then nothing moves but what the pad moves (tweens of position and opacity). No endless motion.
@@ -37,10 +37,7 @@ const STAGE := Rect2(46, 60, 478, 500)
 const PANEL := Rect2(70, 68, 1780, 940)
 const PHOTO := Rect2(640, 250, 660, 430)
 
-const ROW := 56.0
-const ROWS := 13
-const LIST := Rect2(120, 130, 880, ROW * ROWS)
-const ART := Rect2(1100, 150, 700, 525)
+const Games := preload("res://themes/cyber/games.gd")
 
 const REGIONS := { "JP": "Japan", "NA": "North America", "EU": "Europe", "UK": "UK",
 	"DE": "Germany", "KR": "Korea", "TW": "Taiwan" }
@@ -67,16 +64,7 @@ var _home: Control
 var _row: Control
 var _cards: Array[Control] = []
 var _system: Control
-var _games: Control
-var _games_list: Array = []
-var _game := -1
-var _rows: Array[Label] = []
-var _marker: ColorRect
-var _art: TextureRect
-var _title: Label
-var _facts: Label
-var _about: Label
-var _video_on := false
+var _games: Games
 var _baking: Array[int] = []
 
 
@@ -96,8 +84,7 @@ func _ready() -> void:
 	_row = Control.new()
 	_home.add_child(_row)
 	_system = Control.new()
-	_games = Control.new()
-	_build_games()
+	_games = Games.new(self)
 	for screen in [_home, _system, _games]:
 		screen.visible = false
 		screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -193,59 +180,30 @@ func select_group(index: int, animate: bool) -> void:
 
 
 func show_games(games: Array) -> void:
-	_games_list = games
-	_game = -1
+	_games.show_games(games)
 
 
 func select_game(index: int, _animate: bool) -> void:
-	_game = index
-	for r in ROWS:
-		var at := index - ROWS / 2 + r
-		var label := _rows[r]
-		var distance := absi(at - index)
-		if at < 0 or at >= _games_list.size():
-			label.text = ""
-			continue
-		label.text = item_name(_games_list[at])
-		label.add_theme_font_override("font", _sans_bold if distance == 0 else _sans)
-		label.add_theme_font_size_override("font_size", 30 if distance == 0 else 24)
-		label.add_theme_color_override("font_color", FG if distance == 0 else Color(SOFT, maxf(0.25, 1.0 - distance * 0.12)))
-	if index < 0 or index >= _games_list.size():
-		_title.text = ""
-		_facts.text = ""
-		_about.text = ""
-		_art.texture = null
-		return
-	var game: Dictionary = _games_list[index]
-	_title.text = item_name(game)
-	_facts.text = "  ·  ".join(game_facts(game))
-	_about.text = str(game.get("desc", "")) if game.get("desc") is String else ""
-	_art.texture = null
-	request_art(int(game.get("id", -1)), "image", int(ART.size.x), func(id: int, texture: Texture2D) -> void:
-		if _game >= 0 and _game < _games_list.size() and int(_games_list[_game].get("id", -1)) == id:
-			_art.texture = texture)
+	_games.select(index)
 
 
 func page_size() -> int:
-	return ROWS
+	return Games.ROWS
 
 
 func video_area() -> Rect2:
-	return ART if _screen == "games" else Rect2()
+	return Games.SHOT if _screen == "games" else Rect2()
 
 
 func video_shown(on: bool) -> void:
-	_video_on = on
-	_art.visible = not on
+	_games.video_shown(on)
 	_backdrop.get_meta("whole").visible = not on
 	_backdrop.get_meta("holed").visible = on
 
 
 func show_message(text: String) -> void:
 	if _screen == "games":
-		_title.text = text
-		_facts.text = ""
-		_about.text = ""
+		_games.message(text)
 
 
 func show_trail(labels: Array) -> void:
@@ -277,8 +235,9 @@ func _holed_backdrop() -> Control:
 	holder.add_child(whole)
 	var holed := Control.new()
 	holed.visible = false
-	for rect: Rect2 in [Rect2(0, 0, 1920, ART.position.y), Rect2(0, ART.end.y, 1920, 1080 - ART.end.y),
-			Rect2(0, ART.position.y, ART.position.x, ART.size.y), Rect2(ART.end.x, ART.position.y, 1920 - ART.end.x, ART.size.y)]:
+	var hole := Games.SHOT
+	for rect: Rect2 in [Rect2(0, 0, 1920, hole.position.y), Rect2(0, hole.end.y, 1920, 1080 - hole.end.y),
+			Rect2(0, hole.position.y, hole.position.x, hole.size.y), Rect2(hole.end.x, hole.position.y, 1920 - hole.end.x, hole.size.y)]:
 		var part := ColorRect.new()
 		part.color = BG
 		part.position = rect.position
@@ -851,43 +810,6 @@ func _add_life(page: Control, specs: Dictionary, hue: Color) -> void:
 		what.size = Vector2(180, 26)
 		what.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		page.add_child(what)
-
-
-# --- A system's games --------------------------------------------------------------------------
-
-func _build_games() -> void:
-	_games.add_child(_gradient_rect(Rect2(900, -200, 1300, 1200), [Color(NEON, 0.08), Color(NEON, 0.0)], true))
-	_marker = ColorRect.new()
-	_marker.color = NEON
-	_marker.position = Vector2(LIST.position.x - 22, LIST.position.y + ROW * (ROWS / 2) + 10)
-	_marker.size = Vector2(4, ROW - 20)
-	_games.add_child(_marker)
-	for r in ROWS:
-		var label := _label(_sans, 24, SOFT)
-		label.position = Vector2(LIST.position.x, LIST.position.y + r * ROW)
-		label.size = Vector2(LIST.size.x, ROW)
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		_games.add_child(label)
-		_rows.append(label)
-	_art = _picture(null, ART)
-	_games.add_child(_art)
-	_title = _label(_sans_bold, 34, FG)
-	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_title.position = Vector2(ART.position.x, ART.end.y + 30)
-	_title.size = Vector2(ART.size.x, 0)
-	_title.max_lines_visible = 2
-	_games.add_child(_title)
-	_facts = _label(_mono, 19, NEON)
-	_facts.position = Vector2(ART.position.x, ART.end.y + 130)
-	_games.add_child(_facts)
-	_about = _label(_sans, 19, SOFT)
-	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_about.position = Vector2(ART.position.x, ART.end.y + 172)
-	_about.size = Vector2(ART.size.x, 190)
-	_about.max_lines_visible = 6
-	_about.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_games.add_child(_about)
 
 
 func _exit_tree() -> void:
