@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="120" cy="134" rx="78" ry="6" fill="currentColor" opacity=".18"/><g transform="translate(0 0)">
+    <path d="M70 52h100v76H70z" fill="currentColor" fill-opacity=".1"/>
+    <path d="M82 52V34h76v18" />
+    <rect x="92" y="62" width="56" height="40" rx="4" stroke="#e8fbff"/>
+    <path d="M104 88l8-8-8-8M120 90h16" stroke="#22e4ff" stroke-width="2.5"/>
+    <path d="M78 118h84" stroke-dasharray="4 6"/>
+    <path d="M62 128h116"/>
+    <text x="172" y="40" fill="#ff2e88" stroke="none" font-family="DejaVu Sans Mono, monospace" font-size="20" font-weight="700">{ }</text>
+    <rect x="46" y="24" width="7" height="7" fill="#22e4ff" stroke="none"/>
+    <rect x="58" y="12" width="5" height="5" fill="#ff2e88" stroke="none"/></g></svg>
