@@ -52,6 +52,8 @@ var _mono: FontVariation
 var _mono_wide: FontVariation
 var _sans: Font
 var _sans_bold: Font
+## Inter, the web theme's own type: the dossier's values, set small.
+var _inter: Font
 
 var _screen := ""
 var _items: Array = []
@@ -80,6 +82,7 @@ func _ready() -> void:
 	_mono_wide = _font("DejaVuSansMono-Bold.ttf", 4)
 	_sans = _font("DejaVuSans.ttf", 0)
 	_sans_bold = _font("DejaVuSans-Bold.ttf", 0)
+	_inter = _font("Inter-Regular.ttf", 0)
 	if _art_info.is_empty():
 		var info = JSON.parse_string(FileAccess.get_file_as_string(DIR + "systems/art.json"))
 		_art_info = info if info is Dictionary else {}

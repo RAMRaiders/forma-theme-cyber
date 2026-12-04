@@ -1094,13 +1094,13 @@ func _section(title: String, rows: Array) -> VBoxContainer:
 			continue
 		var line := HBoxContainer.new()
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dt: Label = cyber._label(cyber._mono, 12, cyber.MUTED)
+		var dt: Label = cyber._label(cyber._mono, 11, cyber.MUTED)
 		dt.text = str(row[0]).to_upper()
-		dt.custom_minimum_size = Vector2(116, 0)
+		dt.custom_minimum_size = Vector2(104, 0)
 		line.add_child(dt)
-		var dd: Label = cyber._label(cyber._sans, 17, cyber.FG)
+		var dd: Label = cyber._label(cyber._inter, 15, cyber.FG)
 		dd.text = str(row[1])
-		dd.custom_minimum_size = Vector2(DOSSIER.size.x - 122, 0)
+		dd.custom_minimum_size = Vector2(DOSSIER.size.x - 110, 0)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dd.max_lines_visible = 2
 		line.add_child(dd)
