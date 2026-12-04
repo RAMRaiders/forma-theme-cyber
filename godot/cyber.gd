@@ -38,6 +38,7 @@ const PANEL := Rect2(70, 68, 1780, 940)
 const PHOTO := Rect2(640, 250, 660, 430)
 
 const Games := preload("res://themes/cyber/games.gd")
+const Collector := preload("res://themes/cyber/collector.gd")
 
 const REGIONS := { "JP": "Japan", "NA": "North America", "EU": "Europe", "UK": "UK",
 	"DE": "Germany", "KR": "Korea", "TW": "Taiwan" }
@@ -68,6 +69,7 @@ var _row: Control
 var _cards: Array[Control] = []
 var _system: Control
 var _games: Games
+var _collector: Collector
 var _baking: Array[int] = []
 
 
@@ -88,7 +90,8 @@ func _ready() -> void:
 	_home.add_child(_row)
 	_system = Control.new()
 	_games = Games.new(self)
-	for screen in [_home, _system, _games]:
+	_collector = Collector.new(self)
+	for screen in [_home, _system, _games, _collector]:
 		screen.visible = false
 		screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(screen)
@@ -143,7 +146,8 @@ func show_screen(which: String) -> void:
 	_screen = which
 	_home.visible = which == "groups" and _group_by != "system"
 	_system.visible = which == "groups" and _group_by == "system"
-	_games.visible = which == "games"
+	_games.visible = which == "games" and not _collecting()
+	_collector.visible = which == "games" and _collecting()
 	_trail.visible = which != ""
 	_fog.visible = which != ""
 	if _hints:
@@ -196,12 +200,22 @@ func select_group(index: int, animate: bool) -> void:
 		_row.position.x = x
 
 
+## The games view the player chose (the View setting): the stage, or the Collector's.
+func _collecting() -> bool:
+	return setting("gamesView") == "collector"
+
+
+## The games view in use.
+func _view():
+	return _collector if _collecting() else _games
+
+
 func show_games(games: Array) -> void:
-	_games.show_games(games)
+	_view().show_games(games)
 
 
 func select_game(index: int, _animate: bool) -> void:
-	_games.select(index)
+	_view().select(index)
 
 
 func page_size() -> int:
@@ -209,20 +223,30 @@ func page_size() -> int:
 
 
 func video_area() -> Rect2:
-	return Games.VIDEO if _screen == "games" else Rect2()
+	if _screen != "games":
+		return Rect2()
+	return _collector.video_area() if _collecting() else Games.VIDEO
 
 
-## The video comes with the stage's third act.
+## The stage's video comes with its third act; the Collector's a moment after the shelf goes.
 func video_wait() -> float:
-	return Games.ACT_THREE
+	return Collector.VIDEO_AFTER if _collecting() else Games.ACT_THREE
+
+
+func turns() -> bool:
+	return _screen == "games" and _collecting() and _collector.turns()
+
+
+func turn(direction: int) -> bool:
+	return _collector.turn(direction)
 
 
 func pressed() -> void:
-	_games.pressed()
+	_view().pressed()
 
 
 func rest(on: bool) -> void:
-	_games.rest(on)
+	_view().rest(on)
 
 
 func show_hints(hints: Array) -> bool:
@@ -239,14 +263,16 @@ func show_hints(hints: Array) -> bool:
 
 
 func video_shown(on: bool) -> void:
-	_games.video_shown(on)
+	var area := video_area()
+	_view().video_shown(on)
+	_cut(_backdrop.get_meta("holed"), area)
 	_backdrop.get_meta("whole").visible = not on
 	_backdrop.get_meta("holed").visible = on
 
 
 func show_message(text: String) -> void:
 	if _screen == "games":
-		_games.message(text)
+		_view().message(text)
 
 
 func show_trail(labels: Array) -> void:
@@ -278,19 +304,25 @@ func _holed_backdrop() -> Control:
 	holder.add_child(whole)
 	var holed := Control.new()
 	holed.visible = false
-	var hole := Games.VIDEO
-	for rect: Rect2 in [Rect2(0, 0, 1920, hole.position.y), Rect2(0, hole.end.y, 1920, 1080 - hole.end.y),
-			Rect2(0, hole.position.y, hole.position.x, hole.size.y), Rect2(hole.end.x, hole.position.y, 1920 - hole.end.x, hole.size.y)]:
+	for i in 4:
 		var part := ColorRect.new()
 		part.color = BG
-		part.position = rect.position
-		part.size = rect.size
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		holed.add_child(part)
 	holder.add_child(holed)
 	holder.set_meta("whole", whole)
 	holder.set_meta("holed", holed)
 	return holder
+
+
+## The holed backdrop open at `hole` (screen pixels): four parts round it.
+func _cut(holed: Control, hole: Rect2) -> void:
+	var rects := [Rect2(0, 0, 1920, hole.position.y), Rect2(0, hole.end.y, 1920, 1080 - hole.end.y),
+		Rect2(0, hole.position.y, hole.position.x, hole.size.y), Rect2(hole.end.x, hole.position.y, 1920 - hole.end.x, hole.size.y)]
+	for i in 4:
+		var part := holed.get_child(i) as ColorRect
+		part.position = rects[i].position
+		part.size = rects[i].size
 
 
 # --- Breadcrumbs -------------------------------------------------------------------------------

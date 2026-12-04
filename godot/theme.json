@@ -1,7 +1,30 @@
 {
   "name": "Cyber",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": "RAMRaiders",
-  "description": "Neon on circuit boards: each kind of system its own card, each system a page of what it is, each game a stage in three acts",
-  "main": "res://themes/cyber/cyber.gd"
+  "description": "Neon on circuit boards: each kind of system its own card, each system a page of what it is, each game a stage in three acts or a collector's shelf",
+  "main": "res://themes/cyber/cyber.gd",
+  "settings": [
+    {
+      "key": "gamesView",
+      "label": "View",
+      "description": "How a game list shows its games",
+      "group": "Games",
+      "select": [
+        "games"
+      ],
+      "type": "choice",
+      "choices": [
+        {
+          "value": "immersive",
+          "label": "Immersive"
+        },
+        {
+          "value": "collector",
+          "label": "Collector"
+        }
+      ],
+      "default": "immersive"
+    }
+  ]
 }

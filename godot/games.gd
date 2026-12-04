@@ -13,6 +13,8 @@
 # and the turning stop (the Pi draws nothing then), as they do for the screensaver.
 extends Control
 
+const Box3D := preload("res://themes/cyber/box3d.gd")
+
 const SAFE := 60.0
 const TOP := 70.0
 const BOTTOM := 1010.0
@@ -98,18 +100,14 @@ var _title: VBoxContainer
 var _facts: GridContainer
 var _collection: Control
 var _shots: Array[Control] = []
-var _box_rect: TextureRect
 var _cartridge: TextureRect
 var _captions: VBoxContainer
 var _caption_line: Label
 var _caption_chunks: Array[String] = []
 var _caption_at := 0
 
-var _view: SubViewport
-var _pivot: Node3D
-var _faces := {}
+var _box: Box3D
 var _flipped := false
-var _turning := 0
 
 var _rest: Timer
 var _flip: Timer
@@ -155,7 +153,6 @@ func _init(theme) -> void:
 		_list.add_child(row)
 		_rows.append(row)
 
-	_make_box_world()
 	_stage = Control.new()
 	_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.position = Vector2(STAGE_X, 0)
@@ -194,12 +191,9 @@ func _init(theme) -> void:
 	var shadow: TextureRect = cyber._gradient_rect(Rect2(middle.x - 260, middle.y + BOX_HEIGHT / 2 - 40, 520, 110), [Color(0, 0, 0, 0.75), Color(0, 0, 0, 0)], true)
 	shadow.name = "Shadow"
 	_collection.add_child(shadow)
-	_box_rect = TextureRect.new()
-	_box_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box_rect.texture = _view.get_texture()
-	_box_rect.position = middle - Vector2(BOX_VIEW) / 2
-	_box_rect.size = Vector2(BOX_VIEW)
-	_collection.add_child(_box_rect)
+	_box = Box3D.new(BOX_VIEW, BOX_HEIGHT, PERSPECTIVE)
+	_box.position = middle - Vector2(BOX_VIEW) / 2
+	_collection.add_child(_box)
 	_cartridge = cyber._picture(null, Rect2(COL2 * 0.96 - 258, BOTTOM - TOP - 120 - 288, 258, 288))
 	_cartridge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_cartridge.pivot_offset = _cartridge.size / 2
@@ -458,7 +452,7 @@ func _move(on: bool) -> void:
 			_drift.pause()
 	if not on:
 		_flip.stop()
-	elif _act >= 2 and _faces.has("back_shown") and not _video_on:
+	elif _act >= 2 and _box.has_back and not _video_on:
 		_flip.start()
 
 
@@ -482,7 +476,7 @@ func _show_game(game: Dictionary) -> void:
 	for shot in _shots:
 		shot.visible = false
 		(shot.get_node("Picture") as TextureRect).texture = null
-	_box_rect.visible = false
+	_box.visible = false
 	_caption_chunks.clear()
 	if game.is_empty():
 		_layer(null, "fanart")
@@ -708,20 +702,22 @@ func _collect(game: Dictionary, shown: int) -> void:
 	var shape: Array = _cases.get(system, _cases.get("*", [0.71, 0.074]))
 	var scanned := Core.art(id, "thumbnail", 520) != ""
 	var kind := "thumbnail" if scanned else ("boxart" if Core.art(id, "boxart", 520) != "" else "")
-	_build_box(float(shape[0]), float(shape[1]))
-	_box_rect.visible = true
+	_box.shape(float(shape[0]), float(shape[1]))
+	_flipped = false
+	_box.turn_to(BOX_TURN, 0.0, 0.0)
+	_box.visible = true
 	if kind == "":
-		_dress_box(_made_up.get("front"), _made_up.get("back"), null)
+		_box.dress("front", _made_up.get("front"))
+		_box.dress("back", _made_up.get("back"))
 	else:
-		_dress_box(null, null, null)
 		_art(id, kind, 520, shown, func(t: Texture2D) -> void:
 			# The box as its front is shaped.
-			_build_box(t.get_width() / float(t.get_height()), float(shape[1]))
-			_dress_box(t, null, null)
+			_box.reshape(t.get_width() / float(t.get_height()))
+			_box.dress("front", t)
 			_tint_from(t))
 		if scanned:
-			_art(id, "boxback", 520, shown, func(t: Texture2D) -> void: _dress_box(null, t, null))
-		_art(id, "boxside", 160, shown, func(t: Texture2D) -> void: _dress_box(null, null, t))
+			_art(id, "boxback", 520, shown, func(t: Texture2D) -> void: _box.dress("back", t))
+		_art(id, "boxside", 160, shown, func(t: Texture2D) -> void: _box.dress("spine", t))
 	_art(id, "cartridge", 360, shown, func(t: Texture2D) -> void: _cartridge.texture = t)
 	var at := 0
 	for still in ["image", "map"]:
@@ -850,102 +846,14 @@ func _set_act(act: int, animate: bool) -> void:
 		_cartridge.modulate.a = 1.0 if leaning else 0.0
 
 
-# --- The box, in 3D -----------------------------------------------------------------------------
-
-func _make_box_world() -> void:
-	_view = SubViewport.new()
-	_view.size = BOX_VIEW
-	_view.transparent_bg = true
-	_view.own_world_3d = true
-	_view.msaa_3d = Viewport.MSAA_4X
-	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(_view)
-	var camera := Camera3D.new()
-	camera.fov = rad_to_deg(2.0 * atan(BOX_VIEW.y / 2.0 / PERSPECTIVE))
-	camera.position = Vector3(0, 0, PERSPECTIVE / BOX_HEIGHT)
-	_view.add_child(camera)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-20, 35, 0)
-	light.light_energy = 0.75
-	_view.add_child(light)
-	var world := WorldEnvironment.new()
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_CLEAR_COLOR
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color.WHITE
-	environment.ambient_light_energy = 0.6
-	world.environment = environment
-	_view.add_child(world)
-	_pivot = Node3D.new()
-	_view.add_child(_pivot)
-	for face in ["front", "back", "spine", "side", "top", "bottom"]:
-		var mesh := MeshInstance3D.new()
-		mesh.mesh = QuadMesh.new()
-		var material := StandardMaterial3D.new()
-		material.roughness = 0.5
-		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-		material.albedo_color = Color("#1b2029") if face in ["side", "top", "bottom", "spine"] else Color.WHITE
-		mesh.material_override = material
-		_pivot.add_child(mesh)
-		_faces[face] = mesh
-
-
-## The box `wide` times as wide as tall and `deep` times as deep, standing turned to show its spine.
-func _build_box(wide: float, deep: float) -> void:
-	var half := Vector3(wide, 1.0, deep) / 2
-	var place := {
-		"front": [Vector3(0, 0, half.z), Vector3.ZERO, Vector2(wide, 1)],
-		"back": [Vector3(0, 0, -half.z), Vector3(0, 180, 0), Vector2(wide, 1)],
-		"spine": [Vector3(-half.x, 0, 0), Vector3(0, -90, 0), Vector2(deep, 1)],
-		"side": [Vector3(half.x, 0, 0), Vector3(0, 90, 0), Vector2(deep, 1)],
-		"top": [Vector3(0, half.y, 0), Vector3(-90, 0, 0), Vector2(wide, deep)],
-		"bottom": [Vector3(0, -half.y, 0), Vector3(90, 0, 0), Vector2(wide, deep)],
-	}
-	for face: String in place:
-		var mesh: MeshInstance3D = _faces[face]
-		mesh.position = place[face][0]
-		mesh.rotation_degrees = place[face][1]
-		(mesh.mesh as QuadMesh).size = place[face][2]
-	_flipped = false
-	_pivot.rotation_degrees = Vector3(0, BOX_TURN, 0)
-	_faces.erase("back_shown")
-	_draw_box(0.0)
-
-
-## Its front, back and spine pictures; null keeps what it has (made new by _build_box: none).
-func _dress_box(front: Texture2D, back: Texture2D, spine: Texture2D) -> void:
-	for pair in [["front", front], ["back", back], ["spine", spine]]:
-		if pair[1] == null:
-			continue
-		var material := (_faces[pair[0]] as MeshInstance3D).material_override as StandardMaterial3D
-		material.albedo_texture = pair[1]
-		material.albedo_color = Color.WHITE
-	if back != null:
-		_faces["back_shown"] = true
-	_draw_box(0.0)
-
+# --- The box ----------------------------------------------------------------------------------
 
 ## Half a turn, to its back or round to its front again (while the video plays, it rests).
 func _turn_box() -> void:
-	if not _faces.has("back_shown") or _video_on or _still:
+	if not _box.has_back or _video_on or _still:
 		return
 	_flipped = not _flipped
-	var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_pivot, "rotation_degrees:y", BOX_TURN + (180.0 if _flipped else 360.0), FLIP_TIME)
-	if not _flipped:
-		tween.tween_callback(func() -> void: _pivot.rotation_degrees.y = BOX_TURN)
-	_draw_box(FLIP_TIME)
-
-
-## The box's view is drawn for `seconds` (while it turns), then once more and left as it is.
-func _draw_box(seconds: float) -> void:
-	_turning += 1
-	var turn := _turning
-	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if seconds > 0.0 else SubViewport.UPDATE_ONCE
-	if seconds > 0.0 and is_inside_tree():
-		get_tree().create_timer(seconds + 0.1).timeout.connect(func() -> void:
-			if turn == _turning:
-				_view.render_target_update_mode = SubViewport.UPDATE_ONCE)
+	_box.turn_to(BOX_TURN + (180.0 if _flipped else 0.0), 0.0, FLIP_TIME)
 
 
 # --- Words ---------------------------------------------------------------------------------------
