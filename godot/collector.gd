@@ -63,11 +63,7 @@ const DIM := Color(0.008, 0.016, 0.04, 0.5)
 const POSES := [["front", "Front", 0.0], ["spine", "Spine", 90.0], ["back", "Back", 180.0]]
 
 const ICONS := {
-	"rating": '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9.5 12.5h5"/>',
 	"manual": '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7h6M9 10.5h6"/>',
-	"players": '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.2 5 2.3 5 5.8"/>',
-	"saves": '<path d="M5 4h11.5L19 6.5V20H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="7"/>',
-	"cheevos": '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5"/><path d="M12 14v3M8.5 20.5h7M10 17h4v3.5h-4z"/>',
 }
 const CATALOGUES := { "no-intro": "No-Intro", "redump": "Redump", "tosec": "TOSEC" }
 const ESRB_AS_PEGI := { "EC": 3, "E": 3, "E10": 7, "E10+": 7, "T": 12, "M": 16, "AO": 18 }
@@ -983,36 +979,41 @@ func _marks(game: Dictionary) -> HBoxContainer:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	var players := _text(game, "players")
-	row.add_child(_tile("players", ("%s players" % players if players != "1" else "1 player") if players != "" else "Players ?", players != ""))
+	row.add_child(_badge(players if players != "" else "?", "PLAYER" if players == "1" else "PLAYERS", Color("#2b6fd6"), players != ""))
 	var manual := Core.art(id, "manual", 0) != ""
-	row.add_child(_tile("manual", "Manual" if manual else "No manual", manual))
+	row.add_child(_badge("", "MANUAL", Color("#7b4bd1"), manual, "manual"))
 	var saves = Core.saves(id)
 	var total := 0
 	if saves is Dictionary:
 		total = int(saves.get("states", 0)) + (1 if saves.get("battery", false) else 0)
-	row.add_child(_tile("saves", ("1 save" if total == 1 else "%d saves" % total) if total > 0 else "No saves", total > 0))
+	row.add_child(_badge(str(total), "SAVE" if total == 1 else "SAVES", Color("#14998a"), total > 0))
 	var progress = Core.ra_progress(id) if game.get("raGameId") != null else null
 	if progress is Dictionary and int(progress.get("achievements", 0)) > 0:
-		row.add_child(_tile("cheevos", "%d / %d" % [int(progress.get("earned", 0)), int(progress.achievements)], true))
+		row.add_child(_badge("%d/%d" % [int(progress.get("earned", 0)), int(progress.achievements)], "CHEEVOS", Color("#c08a12"), true))
 	else:
-		row.add_child(_tile("cheevos", "– / –", false))
+		row.add_child(_badge("–", "CHEEVOS", Color("#c08a12"), false))
 	var pegi := _pegi(_text(game, "ageRating"))
 	if pegi > 0:
 		row.add_child(_pegi_badge(pegi))
 	else:
-		row.add_child(_tile("rating", "No rating", false))
+		row.add_child(_badge("?", "PEGI", Color.BLACK, false))
 	return row
 
 
 ## The age rating as its badge: the age large in white on its colour (green to 7, orange to 16,
-## red for 18), PEGI on a black band under it, a white edge round it; as big as the tiles beside it.
+## red for 18), PEGI on a black band under it, a white edge round it.
 func _pegi_badge(age: int) -> Control:
-	var colour := Color("#3f9b3a") if age <= 7 else (Color("#e88a10") if age <= 16 else Color("#d12c2c"))
+	return _badge(str(age), "PEGI", Color("#3f9b3a") if age <= 7 else (Color("#e88a10") if age <= 16 else Color("#d12c2c")), true)
+
+
+## A badge as big as the others in its row: `face` large in white on `colour` (or the `icon` there),
+## `word` on a black band under it, a white edge round it; faded grey where the game has none (`lit`).
+func _badge(face: String, word: String, colour: Color, lit: bool, icon := "") -> Control:
 	var badge := PanelContainer.new()
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.custom_minimum_size = Vector2((DOSSIER.size.x - 32) / 5, 70)
 	var edge := StyleBoxFlat.new()
-	edge.bg_color = Color.WHITE
+	edge.bg_color = Color.WHITE if lit else Color(1, 1, 1, 0.14)
 	edge.set_corner_radius_all(6)
 	edge.set_content_margin_all(2)
 	badge.add_theme_stylebox_override("panel", edge)
@@ -1024,70 +1025,48 @@ func _pegi_badge(age: int) -> Control:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour
+	fill.bg_color = colour if lit else Color("#1a1f28")
 	fill.corner_radius_top_left = 4
 	fill.corner_radius_top_right = 4
 	top.add_theme_stylebox_override("panel", fill)
-	var number: Label = cyber._label(cyber._sans_bold, 34, Color.WHITE)
-	number.text = str(age)
-	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	top.add_child(number)
+	var ink := Color.WHITE if lit else Color(1, 1, 1, 0.3)
+	if icon != "":
+		var picture := TextureRect.new()
+		picture.texture = _icon(icon, ink, 32)
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		top.add_child(picture)
+	else:
+		var number: Label = cyber._label(cyber._sans_bold, 34 if face.length() <= 2 else (26 if face.length() <= 4 else 19), ink)
+		number.text = face
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		top.add_child(number)
 	stack.add_child(top)
 	var band := PanelContainer.new()
 	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var black := StyleBoxFlat.new()
-	black.bg_color = Color("#111111")
+	black.bg_color = Color("#111111") if lit else Color("#0c0f14")
 	black.corner_radius_bottom_left = 4
 	black.corner_radius_bottom_right = 4
 	black.content_margin_top = 1
 	black.content_margin_bottom = 2
 	band.add_theme_stylebox_override("panel", black)
-	var word: Label = cyber._label(_spaced(cyber._sans_bold, 2), 11, Color.WHITE)
-	word.text = "PEGI"
-	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	band.add_child(word)
+	var label: Label = cyber._label(_spaced(cyber._sans_bold, 1), 10, ink)
+	label.text = word
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	band.add_child(label)
 	stack.add_child(band)
 	return badge
 
 
-func _tile(icon: String, words: String, lit: bool, colour := NEON) -> PanelContainer:
-	var tile := PanelContainer.new()
-	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.custom_minimum_size = Vector2((DOSSIER.size.x - 32) / 5, 70)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(colour, 0.08) if lit else Color(1, 1, 1, 0.02)
-	style.border_color = Color(colour, 0.9) if lit else Color(1, 1, 1, 0.08)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_top = 8
-	style.content_margin_bottom = 6
-	tile.add_theme_stylebox_override("panel", style)
-	var stack := VBoxContainer.new()
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 4)
-	var shade := colour if lit else Color(1, 1, 1, 0.25)
-	var picture := TextureRect.new()
-	picture.texture = _icon(icon, shade)
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(picture)
-	var label: Label = cyber._label(cyber._mono, 11, shade)
-	label.text = words.to_upper()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.clip_text = true
-	stack.add_child(label)
-	tile.add_child(stack)
-	return tile
-
-
-static func _icon(name: String, colour: Color) -> Texture2D:
-	var key := "%s/%s" % [name, colour.to_html()]
+static func _icon(name: String, colour: Color, px := 28) -> Texture2D:
+	var key := "%s/%s/%d" % [name, colour.to_html(), px]
 	if not _icons.has(key):
 		var svg := '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#%s" stroke-opacity="%.2f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % [colour.to_html(false), colour.a, ICONS.get(name, "")]
 		var image := Image.new()
-		image.load_svg_from_string(svg, 1.15)
+		image.load_svg_from_string(svg, px / 24.0)
 		_icons[key] = ImageTexture.create_from_image(image)
 	return _icons[key]
 
