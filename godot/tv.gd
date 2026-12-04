@@ -78,12 +78,13 @@ func set_era(kind: String, room: Rect2) -> void:
 	era = kind
 	var screen_aspect := 16.0 / 9.0 if kind == "flat" else 4.0 / 3.0
 	# How wide the whole set is for its height, and where its screen is in it (fractions).
-	var aspect := 1.55
-	var screen := Rect2(0.035, 0.054, 0.765, 0.892)
+	# The screen as big as the set lets it: a thin cabinet round it, a narrow panel beside it.
+	var aspect := 1.42
+	var screen := Rect2(0.022, 0.03, 0.85, 0.94)
 	match kind:
 		"flat":
 			aspect = 1.6
-			screen = Rect2(0.02, 0.032, 0.96, 0.84)
+			screen = Rect2(0.012, 0.02, 0.976, 0.88)
 		"plain":
 			aspect = screen_aspect
 			screen = Rect2(0.012, 0.016, 0.976, 0.968)
@@ -176,7 +177,7 @@ func _draw_body(on: CanvasItem) -> void:
 		on.draw_rect(Rect2(w * 0.32, h - 6, w * 0.36, 6), Color("#24262b"))
 		return
 	var body := Rect2(0, 0, w, tube.position.y * 2 + tube.size.y)
-	var bezel := tube.grow(10)
+	var bezel := tube.grow(6)
 	# A soft shadow under it, its feet.
 	on.draw_rect(Rect2(w * 0.04, body.end.y, w * 0.92, 10), Color(0, 0, 0, 0.35))
 	if era == "wood":
@@ -199,7 +200,7 @@ func _draw_body(on: CanvasItem) -> void:
 	var rim := Color("#14110e") if era == "wood" else (Color("#2c2b28") if era == "beige" else Color("#0b0b0c"))
 	_ring(on, bezel, _round * 1.25, tube, _round, rim)
 	# The panel beside it: two knobs, a grille.
-	var panel := Rect2(bezel.end.x + w * 0.025, tube.position.y - 4, w - bezel.end.x - w * 0.06, tube.size.y + 8)
+	var panel := Rect2(bezel.end.x + w * 0.015, tube.position.y - 4, w - bezel.end.x - w * 0.035, tube.size.y + 8)
 	var plate := StyleBoxFlat.new()
 	plate.bg_color = PANEL[era]
 	plate.border_color = Color(1, 1, 1, 0.12)
