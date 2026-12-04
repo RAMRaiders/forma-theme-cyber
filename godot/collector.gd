@@ -22,7 +22,7 @@ const TOP := 201.0
 const BOTTOM := 1000.0
 const GAP := 21.0
 const CASE := Rect2(60, TOP, 507, BOTTOM - TOP)
-const FOOTAGE := Rect2(CASE.end.x + GAP, TOP, 746, 540)
+const FOOTAGE := Rect2(CASE.end.x + GAP, TOP, 746, 610)
 const STORY := Rect2(FOOTAGE.position.x, FOOTAGE.end.y + 19, 746, BOTTOM - FOOTAGE.end.y - 19)
 const DOSSIER := Rect2(FOOTAGE.end.x + GAP, TOP, 1860 - FOOTAGE.end.x - GAP, BOTTOM - TOP)
 ## A bay's tag above its content.
@@ -161,7 +161,7 @@ func _init(theme) -> void:
 	clip.size = Vector2(STORY.size.x, STORY.size.y - TAG)
 	clip.name = "Clip"
 	_story_bay.add_child(clip)
-	_story_text = cyber._label(cyber._sans, 19, Color(cyber.FG, 0.88))
+	_story_text = cyber._label(cyber._sans, 17, Color(cyber.FG, 0.88))
 	_story_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_text.custom_minimum_size = Vector2(STORY.size.x, 0)
 	_story_text.size = Vector2(STORY.size.x, 0)
@@ -225,7 +225,7 @@ func _bay(name: String, rect: Rect2) -> Control:
 	bay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bay.position = rect.position
 	bay.size = rect.size
-	var tag: Label = cyber._label(cyber._mono_wide, 14, NEON)
+	var tag: Label = cyber._label(cyber._mono_wide, 13, NEON)
 	tag.text = "▸  " + name.to_upper()
 	tag.name = "Tag"
 	tag.position = Vector2(24, 4)
@@ -665,14 +665,14 @@ func _fill_label(game: Dictionary) -> void:
 		word.text = system.to_upper()
 		word.position = mark.position + Vector2(0, 26)
 		slab.add_child(word)
-	var name: Label = cyber._label(_spaced(cyber._sans_bold, 2), 26, Color("#c9d4de"))
+	var name: Label = cyber._label(_spaced(cyber._sans_bold, 2), 24, Color("#c9d4de"))
 	name.text = str(cyber.item_name(game)).to_upper()
 	name.position = Vector2(166, 12)
 	name.size = Vector2(1300, 40)
 	name.clip_text = true
 	name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	slab.add_child(name)
-	var publisher: Label = cyber._label(cyber._sans, 19, cyber.SOFT)
+	var publisher: Label = cyber._label(cyber._sans, 17, cyber.SOFT)
 	publisher.text = _text(game, "publisher")
 	publisher.position = Vector2(166, 52)
 	slab.add_child(publisher)
@@ -686,18 +686,18 @@ func _fill_label(game: Dictionary) -> void:
 	var regions := Games._names(_text(game, "region"), Games.REGIONS)
 	if regions != "":
 		details.append(regions)
-	var line: Label = cyber._label(cyber._sans, 17, cyber.SOFT)
+	var line: Label = cyber._label(cyber._sans, 15, cyber.SOFT)
 	line.text = " · ".join(details)
 	line.position = Vector2(166, 76)
 	slab.add_child(line)
-	var serial: Label = cyber._label(cyber._mono, 14, cyber.MUTED)
+	var serial: Label = cyber._label(cyber._mono, 13, cyber.MUTED)
 	serial.text = "%s-%06d" % [system.to_upper(), int(game.get("id", 0))]
 	serial.position = Vector2(166, 98)
 	slab.add_child(serial)
 	if game.get("favorite", false):
 		var star: Label = cyber._label(cyber._sans, 34, GOLD)
 		star.text = "★"
-		star.position = Vector2(name.position.x + minf(1300, _spaced(cyber._sans_bold, 2).get_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x) + 18, 8)
+		star.position = Vector2(name.position.x + minf(1300, _spaced(cyber._sans_bold, 2).get_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x) + 18, 8)
 		slab.add_child(star)
 	slab.add_child(_seal(game))
 
@@ -1052,7 +1052,7 @@ func _section(title: String, rows: Array) -> VBoxContainer:
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_theme_constant_override("separation", 14)
-	var name: Label = cyber._label(cyber._mono_wide, 14, NEON)
+	var name: Label = cyber._label(cyber._mono_wide, 13, NEON)
 	name.text = title.to_upper()
 	head.add_child(name)
 	var rule := ColorRect.new()
@@ -1067,11 +1067,11 @@ func _section(title: String, rows: Array) -> VBoxContainer:
 			continue
 		var line := HBoxContainer.new()
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dt: Label = cyber._label(cyber._mono, 14, cyber.MUTED)
+		var dt: Label = cyber._label(cyber._mono, 12, cyber.MUTED)
 		dt.text = str(row[0]).to_upper()
 		dt.custom_minimum_size = Vector2(144, 0)
 		line.add_child(dt)
-		var dd: Label = cyber._label(cyber._sans, 19, cyber.FG)
+		var dd: Label = cyber._label(cyber._sans, 17, cyber.FG)
 		dd.text = str(row[1])
 		dd.custom_minimum_size = Vector2(DOSSIER.size.x - 150, 0)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
