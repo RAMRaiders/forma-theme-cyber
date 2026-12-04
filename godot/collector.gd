@@ -127,13 +127,6 @@ func _init(theme) -> void:
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_backdrop.size = size
 	add_child(_backdrop)
-	var dim := ColorRect.new()
-	dim.color = Color(0.016, 0.024, 0.047, 0.64)
-	dim.size = size
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dim.material = _holed()
-	dim.name = "Dim"
-	_backdrop.add_child(dim)
 
 	_label = Control.new()
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -168,7 +161,7 @@ func _init(theme) -> void:
 	clip.size = Vector2(STORY.size.x, STORY.size.y - TAG)
 	clip.name = "Clip"
 	_story_bay.add_child(clip)
-	_story_text = cyber._label(cyber._sans, 24, Color(cyber.FG, 0.88))
+	_story_text = cyber._label(cyber._sans, 19, Color(cyber.FG, 0.88))
 	_story_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_story_text.custom_minimum_size = Vector2(STORY.size.x, 0)
 	_story_text.size = Vector2(STORY.size.x, 0)
@@ -232,7 +225,7 @@ func _bay(name: String, rect: Rect2) -> Control:
 	bay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bay.position = rect.position
 	bay.size = rect.size
-	var tag: Label = cyber._label(cyber._mono_wide, 17, NEON)
+	var tag: Label = cyber._label(cyber._mono_wide, 14, NEON)
 	tag.text = "▸  " + name.to_upper()
 	tag.name = "Tag"
 	tag.position = Vector2(24, 4)
@@ -456,7 +449,7 @@ func _lay_rows(scroll: float) -> void:
 			row.visible = false
 			continue
 		row.visible = true
-		row.position = Vector2((SHELF.size.x - SPINE_LEN) / 2, at * PITCH - scroll)
+		row.position = Vector2((SHELF.size.x - SPINE_LEN) / 2, at * PITCH - scroll + (SPINE_H - row.size.y) / 2)
 		if int(row.get_meta("game")) != at:
 			_fill_spine(row, at)
 		var on := at == index
@@ -478,6 +471,7 @@ func _fill_spine(row: Control, at: int) -> void:
 	mark.texture = null
 	var picture := row.get_node("Picture") as TextureRect
 	picture.texture = null
+	_thick(row, SPINE_H)
 	var still_here := func(got: int) -> bool: return int(row.get_meta("game")) == at and at < games.size() and int(games[at].get("id", -1)) == got
 	if Core.art(id, "boxside", 640) != "":
 		cyber.request_art(id, "boxside", 640, func(got: int, texture: Texture2D) -> void:
@@ -485,21 +479,35 @@ func _fill_spine(row: Control, at: int) -> void:
 				return
 			picture.texture = texture
 			title.visible = false
+			# As thick as its own shape at the shelf's length: a little give (an eighth) to fill the
+			# row as the others, none for a much slimmer one (a jewel case's among longboxes).
+			var shape := float(maxi(texture.get_width(), texture.get_height())) / maxf(1.0, minf(texture.get_width(), texture.get_height()))
+			var exact := SPINE_LEN / shape
+			var t := minf(SPINE_H, exact * 1.12) if exact * 1.125 >= SPINE_H else exact
+			_thick(row, t)
 			if texture.get_width() > texture.get_height():
 				# Already lying (a spine along its box's top).
 				picture.rotation_degrees = 0
 				picture.position = Vector2.ZERO
-				picture.size = Vector2(SPINE_LEN, SPINE_H)
+				picture.size = Vector2(SPINE_LEN, t)
 			else:
 				# Standing: turned a quarter to lie, its words read left to right.
-				picture.size = Vector2(SPINE_H, SPINE_LEN)
+				picture.size = Vector2(t, SPINE_LEN)
 				picture.rotation_degrees = -90
-				picture.position = Vector2(0, SPINE_H))
+				picture.position = Vector2(0, t))
 	elif Core.art(id, "marquee", 320) != "":
 		cyber.request_art(id, "marquee", 320, func(got: int, texture: Texture2D) -> void:
 			if still_here.call(got):
 				mark.texture = texture
 				title.visible = false)
+
+
+## A shelf row `t` thick (its ring and its plate with it), kept in the middle of its place.
+func _thick(row: Control, t: float) -> void:
+	row.size.y = t
+	row.pivot_offset = row.size / 2
+	(row.get_node("Lit") as Control).size = row.size + Vector2(12, 12)
+	(row.get_node("Band") as Control).size.y = t
 
 
 static func _hue(name: String) -> float:
@@ -611,8 +619,6 @@ func _backdrop_for(id: int, shown: int) -> void:
 
 func _layer(texture: Texture2D) -> void:
 	for layer in _backdrop.get_children():
-		if layer.name == "Dim":
-			continue
 		var out := create_tween()
 		out.tween_property(layer, "modulate:a", 0.0, 0.65)
 		out.tween_callback(layer.queue_free)
@@ -621,9 +627,9 @@ func _layer(texture: Texture2D) -> void:
 	var layer: TextureRect = cyber._picture(texture, Rect2(Vector2.ZERO, size))
 	layer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	layer.material = _holed()
-	layer.modulate.a = 0.0
+	# Dark over it, as the web's 64% shade, drawn in the picture itself.
+	layer.modulate = Color(0.36, 0.36, 0.38, 0.0)
 	_backdrop.add_child(layer)
-	_backdrop.move_child(layer, 0)
 	create_tween().tween_property(layer, "modulate:a", 1.0, 0.65)
 
 
@@ -659,7 +665,7 @@ func _fill_label(game: Dictionary) -> void:
 		word.text = system.to_upper()
 		word.position = mark.position + Vector2(0, 26)
 		slab.add_child(word)
-	var name: Label = cyber._label(_spaced(cyber._sans_bold, 2), 30, Color("#c9d4de"))
+	var name: Label = cyber._label(_spaced(cyber._sans_bold, 2), 26, Color("#c9d4de"))
 	name.text = str(cyber.item_name(game)).to_upper()
 	name.position = Vector2(166, 12)
 	name.size = Vector2(1300, 40)
@@ -680,18 +686,18 @@ func _fill_label(game: Dictionary) -> void:
 	var regions := Games._names(_text(game, "region"), Games.REGIONS)
 	if regions != "":
 		details.append(regions)
-	var line: Label = cyber._label(cyber._sans, 19, cyber.SOFT)
+	var line: Label = cyber._label(cyber._sans, 17, cyber.SOFT)
 	line.text = " · ".join(details)
-	line.position = Vector2(166, 74)
+	line.position = Vector2(166, 76)
 	slab.add_child(line)
-	var serial: Label = cyber._label(cyber._mono, 15, cyber.MUTED)
+	var serial: Label = cyber._label(cyber._mono, 14, cyber.MUTED)
 	serial.text = "%s-%06d" % [system.to_upper(), int(game.get("id", 0))]
 	serial.position = Vector2(166, 98)
 	slab.add_child(serial)
 	if game.get("favorite", false):
 		var star: Label = cyber._label(cyber._sans, 34, GOLD)
 		star.text = "★"
-		star.position = Vector2(name.position.x + minf(1300, _spaced(cyber._sans_bold, 2).get_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x) + 18, 8)
+		star.position = Vector2(name.position.x + minf(1300, _spaced(cyber._sans_bold, 2).get_string_size(name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x) + 18, 8)
 		slab.add_child(star)
 	slab.add_child(_seal(game))
 
@@ -733,6 +739,10 @@ func _case_for(game: Dictionary, shown: int) -> void:
 	var shape: Array = Games._cases.get(system, Games._cases.get("*", [0.71, 0.074]))
 	_box.shape(float(shape[0]), float(shape[1]))
 	_fit_box(float(shape[0]))
+	var tweens := get_tree().get_processed_tweens() if is_inside_tree() else []
+	for tween: Tween in tweens:
+		if tween.is_valid() and tween.get_meta("case", false):
+			tween.kill()
 	_box.position.x = (CASE.size.x - BOX_VIEW.x) / 2.0
 	_box.modulate.a = 1.0
 	_cart.texture = null
@@ -769,11 +779,10 @@ func _box_wide() -> float:
 	return _box.wide()
 
 
-## The box as big as the case's room lets it, between its least and its most.
+## The box as big as the case's room lets it, by its width and by its height, never past its most.
 func _fit_box(wide: float) -> void:
-	var room := Vector2(CASE.size.x - 60, CASE.size.y - TAG - 120)
-	var tall := clampf(minf(room.y, room.x / wide), 288.0, BOX_MAX)
-	_box.height_px = tall
+	var room := Vector2(BOX_VIEW.x * 0.78, BOX_VIEW.y * 0.8)
+	_box.fit(minf(BOX_MAX, minf(room.y, room.x / maxf(wide, 0.3))))
 
 
 func _show_pose(animate: bool) -> void:
@@ -790,6 +799,7 @@ func _show_pose(animate: bool) -> void:
 	if pose[0] == "cartridge":
 		# The box swipes off to the left, the cartridge rises from below.
 		var tween := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.set_meta("case", true)
 		tween.tween_property(_box, "position:x", home - 520.0, seconds)
 		tween.tween_property(_box, "modulate:a", 0.0, seconds * 0.8)
 		tween.tween_property(_cart, "modulate:a", 1.0, seconds * 0.6)
@@ -798,6 +808,7 @@ func _show_pose(animate: bool) -> void:
 	if _box.modulate.a < 1.0 or _cart.modulate.a > 0.0:
 		# The cartridge sinks back down, the box comes in from the left, turned already.
 		var back := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		back.set_meta("case", true)
 		back.tween_property(_cart, "position:y", _cart_home + 260.0, seconds)
 		back.tween_property(_cart, "modulate:a", 0.0, seconds * 0.6)
 		back.tween_property(_box, "position:x", home, seconds).from(home - 520.0)
@@ -805,7 +816,7 @@ func _show_pose(animate: bool) -> void:
 		seconds = 0.0
 	var angle := float(pose[2])
 	if pose[0] == "spine":
-		var zoom := clampf(BOX_MAX / _box.height_px, 1.0, SPINE_ZOOM)
+		var zoom := clampf(BOX_VIEW.y * 0.85 / _box.height_px, 1.0, SPINE_ZOOM)
 		if _box.lying:
 			_box.turn_to(0.0, 90.0, seconds, 1.0)
 		else:
@@ -912,7 +923,7 @@ func _fill_dossier(game: Dictionary) -> void:
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.size = DOSSIER.size
-	column.add_theme_constant_override("separation", 22)
+	column.add_theme_constant_override("separation", 18)
 	_dossier.add_child(column)
 	# Its logo is its name here, where it has one.
 	var head := Control.new()
@@ -960,7 +971,8 @@ func _fill_dossier(game: Dictionary) -> void:
 		record.append(["Time", "%d min" % minutes if minutes < 60 else "%d h %d min" % [minutes / 60, minutes % 60]])
 	var last := _text(game, "lastPlayed")
 	if last != "":
-		record.append(["Last", Games._played({ "playCount": 1, "lastPlayed": last }).get_slice("last ", 1).capitalize()])
+		var ago := Games._played({ "playCount": 1, "lastPlayed": last }).get_slice("last ", 1)
+		record.append(["Last", ago.left(1).to_upper() + ago.substr(1)])
 	column.add_child(_section("Play record", record))
 
 
@@ -1036,11 +1048,11 @@ static func _icon(name: String, colour: Color) -> Texture2D:
 func _section(title: String, rows: Array) -> VBoxContainer:
 	var part := VBoxContainer.new()
 	part.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	part.add_theme_constant_override("separation", 8)
+	part.add_theme_constant_override("separation", 5)
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_theme_constant_override("separation", 14)
-	var name: Label = cyber._label(cyber._mono_wide, 16, NEON)
+	var name: Label = cyber._label(cyber._mono_wide, 14, NEON)
 	name.text = title.to_upper()
 	head.add_child(name)
 	var rule := ColorRect.new()
@@ -1055,11 +1067,11 @@ func _section(title: String, rows: Array) -> VBoxContainer:
 			continue
 		var line := HBoxContainer.new()
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var dt: Label = cyber._label(cyber._mono_wide, 14, cyber.MUTED)
+		var dt: Label = cyber._label(cyber._mono, 14, cyber.MUTED)
 		dt.text = str(row[0]).to_upper()
 		dt.custom_minimum_size = Vector2(144, 0)
 		line.add_child(dt)
-		var dd: Label = cyber._label(cyber._sans, 22, cyber.FG)
+		var dd: Label = cyber._label(cyber._sans, 19, cyber.FG)
 		dd.text = str(row[1])
 		dd.custom_minimum_size = Vector2(DOSSIER.size.x - 150, 0)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

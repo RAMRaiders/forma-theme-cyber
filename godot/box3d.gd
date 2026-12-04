@@ -15,6 +15,7 @@ var _faces := {}
 var _size := Vector3(0.71, 1.0, 0.074)
 var _drawing := 0
 var _turn: Tween
+var _zoom := 1.0
 ## Its spine along the top (a Super Nintendo's): turned to it, the box tips forward.
 var lying := false
 var has_back := false
@@ -121,6 +122,7 @@ func dress(face: String, picture: Texture2D) -> void:
 func turn_to(y: float, x: float, seconds: float, zoom := 1.0) -> void:
 	if _turn:
 		_turn.kill()
+	_zoom = zoom
 	var distance := perspective / height_px / zoom
 	if seconds <= 0.0:
 		_pivot.rotation_degrees = Vector3(x, y, 0)
@@ -136,6 +138,15 @@ func turn_to(y: float, x: float, seconds: float, zoom := 1.0) -> void:
 ## How wide it is, for its height.
 func wide() -> float:
 	return _size.x
+
+
+## Shown `px` tall at rest (as big as its room lets it).
+func fit(px: float) -> void:
+	height_px = px
+	if _turn:
+		_turn.kill()
+	_camera.position.z = perspective / height_px / _zoom
+	draw(0.0)
 
 
 ## Where it is turned to now, in degrees round.
