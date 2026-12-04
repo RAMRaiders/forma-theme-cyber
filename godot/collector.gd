@@ -998,10 +998,57 @@ func _marks(game: Dictionary) -> HBoxContainer:
 		row.add_child(_tile("cheevos", "– / –", false))
 	var pegi := _pegi(_text(game, "ageRating"))
 	if pegi > 0:
-		row.add_child(_tile("rating", "PEGI %d" % pegi, true, Color("#3fbf3f") if pegi <= 7 else (Color("#f2a12b") if pegi <= 16 else Color("#e8343a"))))
+		row.add_child(_pegi_badge(pegi))
 	else:
 		row.add_child(_tile("rating", "No rating", false))
 	return row
+
+
+## The age rating as its badge: the age large in white on its colour (green to 7, orange to 16,
+## red for 18), PEGI on a black band under it, a white edge round it; as big as the tiles beside it.
+func _pegi_badge(age: int) -> Control:
+	var colour := Color("#3f9b3a") if age <= 7 else (Color("#e88a10") if age <= 16 else Color("#d12c2c"))
+	var badge := PanelContainer.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.custom_minimum_size = Vector2((DOSSIER.size.x - 32) / 5, 70)
+	var edge := StyleBoxFlat.new()
+	edge.bg_color = Color.WHITE
+	edge.set_corner_radius_all(6)
+	edge.set_content_margin_all(2)
+	badge.add_theme_stylebox_override("panel", edge)
+	var stack := VBoxContainer.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_theme_constant_override("separation", 0)
+	badge.add_child(stack)
+	var top := PanelContainer.new()
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = colour
+	fill.corner_radius_top_left = 4
+	fill.corner_radius_top_right = 4
+	top.add_theme_stylebox_override("panel", fill)
+	var number: Label = cyber._label(cyber._sans_bold, 34, Color.WHITE)
+	number.text = str(age)
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(number)
+	stack.add_child(top)
+	var band := PanelContainer.new()
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var black := StyleBoxFlat.new()
+	black.bg_color = Color("#111111")
+	black.corner_radius_bottom_left = 4
+	black.corner_radius_bottom_right = 4
+	black.content_margin_top = 1
+	black.content_margin_bottom = 2
+	band.add_theme_stylebox_override("panel", black)
+	var word: Label = cyber._label(_spaced(cyber._sans_bold, 2), 11, Color.WHITE)
+	word.text = "PEGI"
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	band.add_child(word)
+	stack.add_child(band)
+	return badge
 
 
 func _tile(icon: String, words: String, lit: bool, colour := NEON) -> PanelContainer:
