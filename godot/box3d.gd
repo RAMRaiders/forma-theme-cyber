@@ -1,7 +1,6 @@
 # A game's box in real 3D, drawn into a view of its own and shown as a picture: front, back and
-# spine from its pictures, plain sides, top and bottom. Both games views use it: the stage's box
-# turning to its back, the Collector's turned face by face. The view is drawn only while the
-# box moves, then kept as it is (nothing drawn while it stands still).
+# spine from its pictures, plain sides, top and bottom: the stage's box, turning to its back. The
+# view is drawn only while the box moves, then kept as it is (nothing drawn while it stands still).
 extends TextureRect
 
 ## The box's height on screen at rest, and how far it is seen from (CSS's perspective).
@@ -15,7 +14,6 @@ var _faces := {}
 var _size := Vector3(0.71, 1.0, 0.074)
 var _drawing := 0
 var _turn: Tween
-var _zoom := 1.0
 ## Its spine along the top (a Super Nintendo's): turned to it, the box tips forward.
 var lying := false
 var has_back := false
@@ -122,7 +120,6 @@ func dress(face: String, picture: Texture2D) -> void:
 func turn_to(y: float, x: float, seconds: float, zoom := 1.0) -> void:
 	if _turn:
 		_turn.kill()
-	_zoom = zoom
 	var distance := perspective / height_px / zoom
 	if seconds <= 0.0:
 		_pivot.rotation_degrees = Vector3(x, y, 0)
@@ -138,15 +135,6 @@ func turn_to(y: float, x: float, seconds: float, zoom := 1.0) -> void:
 ## How wide it is, for its height.
 func wide() -> float:
 	return _size.x
-
-
-## Shown `px` tall at rest (as big as its room lets it).
-func fit(px: float) -> void:
-	height_px = px
-	if _turn:
-		_turn.kill()
-	_camera.position.z = perspective / height_px / _zoom
-	draw(0.0)
 
 
 ## Where it is turned to now, in degrees round.
