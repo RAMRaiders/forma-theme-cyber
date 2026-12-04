@@ -22,8 +22,8 @@ const TOP := 201.0
 const BOTTOM := 1000.0
 const GAP := 21.0
 const CASE := Rect2(60, TOP, 507, BOTTOM - TOP)
-const FOOTAGE := Rect2(CASE.end.x + GAP, TOP, 746, 610)
-const STORY := Rect2(FOOTAGE.position.x, FOOTAGE.end.y + 19, 746, BOTTOM - FOOTAGE.end.y - 19)
+const FOOTAGE := Rect2(CASE.end.x + GAP, TOP, 820, 610)
+const STORY := Rect2(FOOTAGE.position.x, FOOTAGE.end.y + 19, FOOTAGE.size.x, BOTTOM - FOOTAGE.end.y - 19)
 const DOSSIER := Rect2(FOOTAGE.end.x + GAP, TOP, 1860 - FOOTAGE.end.x - GAP, BOTTOM - TOP)
 ## A bay's tag above its content.
 const TAG := 40.0
@@ -1007,7 +1007,7 @@ func _marks(game: Dictionary) -> HBoxContainer:
 func _tile(icon: String, words: String, lit: bool, colour := NEON) -> PanelContainer:
 	var tile := PanelContainer.new()
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tile.custom_minimum_size = Vector2(94, 70)
+	tile.custom_minimum_size = Vector2((DOSSIER.size.x - 32) / 5, 70)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(colour, 0.08) if lit else Color(1, 1, 1, 0.02)
 	style.border_color = Color(colour, 0.9) if lit else Color(1, 1, 1, 0.08)
@@ -1026,9 +1026,10 @@ func _tile(icon: String, words: String, lit: bool, colour := NEON) -> PanelConta
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stack.add_child(picture)
-	var label: Label = cyber._label(cyber._mono, 12, shade)
+	var label: Label = cyber._label(cyber._mono, 11, shade)
 	label.text = words.to_upper()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.clip_text = true
 	stack.add_child(label)
 	tile.add_child(stack)
 	return tile
@@ -1069,11 +1070,11 @@ func _section(title: String, rows: Array) -> VBoxContainer:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var dt: Label = cyber._label(cyber._mono, 12, cyber.MUTED)
 		dt.text = str(row[0]).to_upper()
-		dt.custom_minimum_size = Vector2(144, 0)
+		dt.custom_minimum_size = Vector2(116, 0)
 		line.add_child(dt)
 		var dd: Label = cyber._label(cyber._sans, 17, cyber.FG)
 		dd.text = str(row[1])
-		dd.custom_minimum_size = Vector2(DOSSIER.size.x - 150, 0)
+		dd.custom_minimum_size = Vector2(DOSSIER.size.x - 122, 0)
 		dd.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dd.max_lines_visible = 2
 		line.add_child(dd)
