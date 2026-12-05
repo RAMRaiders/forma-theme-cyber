@@ -1,6 +1,6 @@
 {
   "name": "Cyber",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "author": "RAMRaiders",
   "description": "Neon on circuit boards: each kind of system its own card, each system a page of what it is, each game a stage in three acts",
   "main": "res://themes/cyber/cyber.gd"
