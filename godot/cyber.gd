@@ -14,15 +14,17 @@ const SOFT := Color("#a9b8c6")
 const NEON := Color("#22e4ff")
 const AMBER := Color("#ffb547")
 
-## Batocera's hardware words: Cyber's picture for each, its colour, and what it says under it.
+## Forma's kinds (Batocera's hardware words, and virtual and educational consoles): Cyber's picture for each, its colour, and what it says under it.
 const KINDS := {
 	"console": ["consoles", "#22e4ff", "Plugged into the living-room TV"],
 	"portable": ["handhelds", "#3dffa0", "Batteries included"],
 	"computer": ["computers", "#ffb547", "Keyboards, tapes and floppies"],
 	"arcade": ["arcade", "#ff2e88", "Insert coin"],
-	"port": ["virtual", "#b6ff3d", "Classics rebuilt to run natively"],
+	"virtual": ["virtual", "#b6ff3d", "Consoles that never needed a factory"],
+	"educational": ["educational", "#ffe347", "Learning machines"],
+	"port": ["engines", "#5ee8c0", "Classics rebuilt to run natively"],
 	"library": ["engines", "#a77bff", "Runtimes for the games made with them"],
-	"system": ["educational", "#ffe347", "Settings and helpers"],
+	"system": ["all", "#e6f7ff", "Settings and helpers"],
 }
 ## Any other group (a genre, a year…).
 const OTHER := ["all", "#e6f7ff", ""]
